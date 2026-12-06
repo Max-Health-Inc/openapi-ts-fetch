@@ -9,6 +9,8 @@ import urllib.request
 from collections import defaultdict
 from pathlib import Path
 
+import yaml
+
 from .apis import gen_api
 from .models import gen_enum_model, gen_model, model_refs
 from .naming import camel, operation_id, pascal
@@ -49,6 +51,19 @@ def _collect_model_deps(name: str, registry: SchemaRegistry, visited: set[str] |
     return visited
 
 
+def _load_spec(spec_path: str) -> object:
+    if spec_path.startswith(("http://", "https://")):
+        print(f"[fetch] {spec_path}")
+        req = urllib.request.Request(spec_path, headers={"User-Agent": f"openapi-ts-fetch/{__version__}"})
+        with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310
+            raw = resp.read().decode("utf-8")
+    else:
+        raw = Path(spec_path).read_text(encoding="utf-8")
+    if spec_path.endswith((".yaml", ".yml")):
+        return yaml.safe_load(raw)
+    return json.loads(raw)
+
+
 def generate(
     spec_path: str,
     output_dir: str,
@@ -62,26 +77,7 @@ def generate(
     is in the set are generated.  Models are pruned to those transitively
     referenced by the selected APIs.
     """
-    # Load spec from URL or local file
-    if spec_path.startswith(("http://", "https://")):
-        print(f"[fetch] {spec_path}")
-        req = urllib.request.Request(spec_path, headers={"User-Agent": f"openapi-ts-fetch/{__version__}"})
-        with urllib.request.urlopen(req) as resp:  # noqa: S310
-            raw = resp.read().decode("utf-8")
-        if spec_path.endswith((".yaml", ".yml")):
-            import yaml
-
-            spec = yaml.safe_load(raw)
-        else:
-            spec = json.loads(raw)
-    else:
-        with open(spec_path, encoding="utf-8") as f:
-            if spec_path.endswith((".yaml", ".yml")):
-                import yaml
-
-                spec = yaml.safe_load(f)
-            else:
-                spec = json.load(f)
+    spec = _load_spec(spec_path)
 
     # Validate minimal spec structure
     if not isinstance(spec, dict) or "openapi" not in spec:
