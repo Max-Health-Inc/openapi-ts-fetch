@@ -4,11 +4,14 @@ build-backend = "hatchling.build"
 
 [project]
 name = "openapi-ts-fetch"
-version = "0.3.1"
+version = "0.3.2"
 description = "Lightweight Python OpenAPI 3.x → TypeScript fetch client generator. Zero Java, zero npm."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
+dependencies = [
+    "PyYAML>=6.0",
+]
 authors = [{ name = "Max Health Inc." }]
 keywords = ["openapi", "typescript", "fetch", "codegen", "api-client"]
 classifiers = [
