@@ -67,13 +67,21 @@ def gen_api(tag: str, operations: list[dict], registry: SchemaRegistry, header: 
     return "\n".join(lines)
 
 
+def _gen_operation_doc(lines: list[str], op: dict):
+    lines.append("    /**")
+    for text in (op.get("description"), op.get("summary")):
+        if text:
+            lines.append(f"     * {text}")
+    if op.get("deprecated"):
+        lines.append("     * @deprecated")
+    lines.append("     */")
+
+
 def _gen_operation(lines: list[str], op: dict, registry: SchemaRegistry):
     """Generate raw + convenience methods for one operation."""
     oid = op["id"]
     method = op["method"].upper()
     path = op["path"]
-    summary = op.get("summary", "")
-    desc = op.get("description", "")
     params = op.get("params", [])
     resp_type = op.get("resp_type", "void")
     resp_array = op.get("resp_array", False)
@@ -84,12 +92,7 @@ def _gen_operation(lines: list[str], op: dict, registry: SchemaRegistry):
     iface = _iface_name(oid, registry) if has_params else None
 
     # ── Raw method ──
-    lines.append("    /**")
-    if desc:
-        lines.append(f"     * {desc}")
-    if summary:
-        lines.append(f"     * {summary}")
-    lines.append("     */")
+    _gen_operation_doc(lines, op)
     if has_params:
         opt_mark = "" if has_required_params else "?"
         sig = f"requestParameters{opt_mark}: {iface}, "
@@ -190,12 +193,7 @@ def _gen_operation(lines: list[str], op: dict, registry: SchemaRegistry):
     lines.append("")
 
     # ── Convenience method ──
-    lines.append("    /**")
-    if desc:
-        lines.append(f"     * {desc}")
-    if summary:
-        lines.append(f"     * {summary}")
-    lines.append("     */")
+    _gen_operation_doc(lines, op)
     if has_params:
         opt_mark = "" if has_required_params else "?"
         lines.append(

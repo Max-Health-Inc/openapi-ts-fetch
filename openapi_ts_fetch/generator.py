@@ -207,6 +207,7 @@ def generate(
                 "path": path,
                 "summary": op.get("summary", ""),
                 "description": op.get("description", ""),
+                "deprecated": op.get("deprecated") is True,
                 "params": params,
                 "resp_type": resp_type,
                 "resp_array": resp_array,
