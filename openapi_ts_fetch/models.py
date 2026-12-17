@@ -128,6 +128,8 @@ def gen_model(name: str, schema: dict, registry: SchemaRegistry, header: str) ->
             lines.append(f"     * {desc}")
         lines.append(f"     * @type {{{ts}}}")
         lines.append(f"     * @memberof {name}")
+        if pschema.get("deprecated") is True:
+            lines.append("     * @deprecated")
         lines.append("     */")
         lines.append(f"    {safe_id(cn)}{opt}: {ts};")
     lines.append("}")
